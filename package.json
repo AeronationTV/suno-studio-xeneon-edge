@@ -1,0 +1,50 @@
+{
+  "name": "suno-studio-xeneon-edge",
+  "version": "1.6.0",
+  "description": "Touch-first Suno workstation for the Corsair XENEON EDGE",
+  "main": "src/main.js",
+  "author": "Local User",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "node scripts/build-windows.js",
+    "test": "node tests/renderer.test.js && node tests/theme.test.js && node tests/updater.test.js"
+  },
+  "devDependencies": {
+    "electron": "39.2.0",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.local.sunostudio.xeneonedge",
+    "productName": "Suno Studio - XENEON EDGE",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "perMachine": false,
+      "allowElevation": false
+    },
+    "artifactName": "SunoStudio-XENEON-EDGE-Setup-${version}.${ext}"
+  },
+  "dependencies": {
+    "electron-updater": "6.6.2"
+  }
+}

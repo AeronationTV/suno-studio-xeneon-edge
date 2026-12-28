@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https:; connect-src 'self'; media-src 'self' file:;">
+  <title>Suno Studio — XENEON EDGE</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <video id="studioBackground" muted loop playsinline preload="auto" aria-hidden="true"></video>
+  <div class="background-shade" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><strong>Suno <span class="brand-accent">Studio</span></strong></div>
+    <nav class="layout-nav" aria-label="Workspace view">
+      <button class="nav-button" id="layoutAll" aria-pressed="true">All panels</button>
+      <button class="nav-button" id="layoutCompose" aria-pressed="false">Compose</button>
+      <button class="nav-button" id="layoutSuno" aria-pressed="false">Suno</button>
+      <button class="nav-button chat-tab" id="layoutChat" aria-pressed="false">ChatGPT</button>
+    </nav>
+    <div class="top-actions">
+      <button class="subtle theme-open" id="openTheme" title="Customize theme, background and check for updates" aria-haspopup="dialog">◉ Theme &amp; updates</button>
+      <button class="subtle" id="touchKeyboard" title="Open Windows touch keyboard">⌨ Keyboard</button>
+      <button class="accent" id="fullscreen" title="Toggle fullscreen (F11)">⛶ Fullscreen</button>
+    </div>
+  </header>
+
+  <main class="workspace" data-layout="all" aria-label="Song creation workspace">
+    <section class="studio" aria-label="Song composer">
+      <div class="panel-head composer-head">
+        <h1>Compose</h1>
+        <div class="zoom-group" aria-label="Composer text size">
+          <button class="zoom-btn" id="textSmaller" aria-label="Smaller composer text">A−</button>
+          <button class="zoom-value" id="textReset" title="Reset composer text size">20 px</button>
+          <button class="zoom-btn" id="textLarger" aria-label="Larger composer text">A+</button>
+        </div>
+      </div>
+      <nav class="compose-tabs" aria-label="Composer section">
+        <button id="tabTrack" aria-pressed="true">Track</button>
+        <button id="tabStyle" aria-pressed="false">Style</button>
+        <button id="tabLyrics" aria-pressed="false">Lyrics</button>
+        <button id="tabDrafts" aria-pressed="false">Drafts</button>
+      </nav>
+      <div class="compose-body" id="composeBody">
+        <section id="sectionTrack" class="compose-page">
+          <label class="field"><span>Track title</span><input id="title" maxlength="80" placeholder="Name your track"></label>
+          <div class="field-row">
+            <label class="field"><span>Creation mode</span><select id="mode"><option value="Custom">Custom</option><option value="Simple">Simple</option></select></label>
+            <label class="field"><span>Mood</span><select id="mood"><option value="">Choose mood</option><option>Triumphant</option><option>Dark</option><option>Aggressive</option><option>Nostalgic</option><option>Hopeful</option><option>Melancholic</option><option>Energetic</option><option>Atmospheric</option></select></label>
+          </div>
+          <label class="field"><span>Vocal direction</span><select id="vocals"><option value="">Choose vocals</option><option>Powerful male lead</option><option>Powerful female lead</option><option>Duet vocals</option><option>Rap vocals</option><option>Choir / layered vocals</option><option>Instrumental</option></select></label>
+          <label class="toggle"><input type="checkbox" id="instrumental"><span>Instrumental (no vocals)</span></label>
+          <button class="accent next-section" id="nextStyle">Continue to style →</button>
+        </section>
+        <section id="sectionStyle" class="compose-page hidden">
+          <label class="field"><span id="styleLabel">Style of music</span><textarea id="style" rows="5" placeholder="Genre, instruments, tempo, mood and production…"></textarea></label>
+          <div class="field-tools"><button class="subtle" id="pasteStyle">Paste style</button><button class="subtle" id="pasteInstrumental">Paste instrumental</button></div>
+          <div class="field-heading">Style starters</div>
+          <div class="chips" id="styleChips">
+            <button class="chip">Cinematic Rock</button><button class="chip">Hip-Hop / EDM Fusion</button>
+            <button class="chip">Synthwave</button><button class="chip">Dark Industrial</button>
+            <button class="chip">Orchestral Hybrid</button><button class="chip">Pop Punk</button>
+          </div>
+          <label class="toggle"><input type="checkbox" id="exclude"><span>Exclude sounds or styles</span></label>
+          <label class="field hidden" id="excludeWrap"><span>Exclude from song</span><textarea id="excludeText" rows="3" placeholder="e.g. harsh distortion, crowd noise"></textarea></label>
+          <button class="subtle next-section" id="copyPrompt">Copy creation notes</button>
+        </section>
+        <section id="sectionLyrics" class="compose-page hidden">
+          <p class="section-note hidden" id="simpleLyricsNote">Simple mode lets Suno write the lyrics. Paste your own lyrics or switch to Custom to edit them.</p>
+          <label class="field" id="lyricsField"><span>Lyrics</span><textarea id="lyrics" class="lyrics" placeholder="[Verse 1]&#10;Write your lyrics here…&#10;&#10;[Chorus]"></textarea></label>
+          <div class="field-tools"><button class="subtle" id="pasteLyrics">Paste lyrics</button><button class="subtle hidden" id="switchCustom">Switch to Custom</button></div>
+        </section>
+        <section id="sectionDrafts" class="compose-page hidden">
+          <h2>Saved drafts</h2>
+          <div id="draftList" class="draft-list"><span class="empty-drafts">No saved drafts yet.</span></div>
+          <button class="subtle next-section" id="copyBundle">Copy creation notes</button>
+        </section>
+      </div>
+      <div class="composer-dock">
+        <div class="composer-actions">
+          <button class="copy" id="copyStyle">Copy style</button>
+          <button class="copy" id="copyLyrics">Copy lyrics</button>
+          <button class="accent" id="saveDraft">Save draft</button>
+        </div>
+        <div class="notice" id="notice" aria-live="polite">Prepare a song, then paste it into Suno.</div>
+      </div>
+    </section>
+
+    <section class="suno-panel" aria-label="Suno Create">
+      <div class="panel-head">
+        <h2>Suno Create</h2>
+        <div class="zoom-group" aria-label="Suno website zoom">
+          <button class="zoom-btn" id="sunoZoomOut" aria-label="Zoom out Suno">−</button>
+          <button class="zoom-value" id="sunoZoomReset" title="Reset Suno zoom">120%</button>
+          <button class="zoom-btn" id="sunoZoomIn" aria-label="Zoom in Suno">+</button>
+        </div>
+        <div class="panel-controls">
+          <button class="subtle" id="pasteSuno" title="Paste into the selected Suno field">Paste</button>
+          <button class="icon-btn" id="homeSuno" title="Suno Create" aria-label="Go to Suno Create">⌂</button>
+          <button class="icon-btn" id="reloadSuno" title="Reload Suno" aria-label="Reload Suno">↻</button>
+          <button class="subtle" id="openSuno">Browser ↗</button>
+        </div>
+      </div>
+      <div class="web-frame">
+        <webview id="sunoView" src="https://suno.com/create" partition="persist:suno-studio" allowpopups></webview>
+        <div id="webFallback" class="web-fallback hidden">
+          <h3>Suno couldn't load here</h3>
+          <p>Reload or continue in your regular browser if its sign-in is blocked.</p>
+          <button class="accent" id="fallbackOpen">Open Suno ↗</button>
+        </div>
+      </div>
+      <div class="panel-foot"><span class="load-status" id="sunoStatus">Loading…</span><span id="sunoMessage" aria-live="polite">Your Suno account and credits apply.</span></div>
+    </section>
+
+    <section class="chat-panel" id="chatPanel" aria-label="ChatGPT writing assistant">
+      <div class="panel-head">
+        <h2>ChatGPT</h2>
+        <div class="zoom-group" aria-label="ChatGPT website zoom">
+          <button class="zoom-btn" id="chatZoomOut" aria-label="Zoom out ChatGPT">−</button>
+          <button class="zoom-value" id="chatZoomReset" title="Reset ChatGPT zoom">120%</button>
+          <button class="zoom-btn" id="chatZoomIn" aria-label="Zoom in ChatGPT">+</button>
+        </div>
+        <div class="panel-controls">
+          <button class="subtle" id="pasteChat" title="Paste into the selected ChatGPT message box">Paste</button>
+          <button class="subtle" id="copyChatSelection" title="Copy selected text in ChatGPT">Copy selection</button>
+          <button class="icon-btn" id="refreshChat" title="Reload ChatGPT" aria-label="Reload ChatGPT">↻</button>
+          <button class="subtle" id="openChat">Browser ↗</button>
+        </div>
+      </div>
+      <div class="writing-buttons">
+        <button class="brief" id="lyricsBrief">Write lyrics</button>
+        <button class="brief" id="instrumentalBrief">Instrumental prompt</button>
+        <button class="brief" id="polishBrief">Refine style</button>
+      </div>
+      <div class="web-frame chat-frame">
+        <webview id="chatView" src="https://chatgpt.com/" partition="persist:chatgpt-studio" allowpopups></webview>
+        <div id="chatFallback" class="web-fallback hidden">
+          <h3>ChatGPT couldn't load here</h3>
+          <p>Reload or open your regular browser if embedded sign-in is blocked.</p>
+          <div class="fallback-actions"><button class="subtle" id="retryChat">Try again</button><button class="accent" id="fallbackChat">Open ChatGPT ↗</button></div>
+        </div>
+      </div>
+      <div class="panel-foot"><span class="load-status" id="chatStatus">Loading…</span><span id="writingStatus" aria-live="polite">Choose a writing brief, then paste it into ChatGPT.</span></div>
+    </section>
+  </main>
+  <dialog id="themeDialog" aria-labelledby="themeTitle">
+    <div class="theme-head">
+      <div><h2 id="themeTitle">Customize studio</h2><p>Changes are saved automatically.</p></div>
+      <button id="closeTheme" class="accent">Done</button>
+    </div>
+    <div class="theme-content">
+      <section class="theme-card" aria-labelledby="neonHeading">
+        <h3 id="neonHeading">Neon color</h3>
+        <div class="color-layout">
+          <div class="color-wheel" id="colorWheel" role="slider" tabindex="0" aria-label="Neon hue and saturation. Arrow keys change hue, Shift and arrow keys change saturation." aria-valuemin="0" aria-valuemax="359" aria-valuenow="276">
+            <div class="wheel-marker" id="wheelMarker" aria-hidden="true"></div>
+          </div>
+          <div class="color-controls">
+            <div class="color-preview"><span id="colorSwatch"></span><label for="colorHex">Color code</label></div>
+            <input id="colorHex" value="#C46AFF" maxlength="7" spellcheck="false" aria-label="Neon hex color">
+            <label class="theme-range"><span>Brightness <output id="brightnessValue">100%</output></span><input type="range" id="colorBrightness" min="0" max="100" step="1" value="100"></label>
+            <button id="resetNeon">Reset purple</button>
+          </div>
+        </div>
+      </section>
+      <section class="theme-card" aria-labelledby="videoHeading">
+        <h3 id="videoHeading">Video background</h3>
+        <div class="video-file" id="videoName">No video selected</div>
+        <div class="theme-buttons"><button class="accent" id="chooseVideo">Choose video…</button><button id="removeVideo" disabled>Remove</button></div>
+        <label class="toggle"><input type="checkbox" id="showVideo" checked><span>Show video background</span></label>
+        <label class="theme-range"><span>Background dimming <output id="dimmingValue">35%</output></span><input type="range" id="videoDimming" min="0" max="90" step="5" value="35"></label>
+        <label class="field"><span>Video fit</span><select id="videoFit"><option value="cover">Fill display (crop)</option><option value="contain">Fit entire video</option></select></label>
+        <p class="theme-hint" id="videoStatus" role="status">Select a local MP4 or WebM video. Playback is muted and loops automatically.</p>
+      </section>
+      <section class="theme-card update-card" aria-labelledby="updateHeading">
+        <h3 id="updateHeading">App updates <span id="appVersion">v1.6.0</span></h3>
+        <p id="updateStatus" role="status">Checking update availability…</p>
+        <progress id="updateProgress" class="hidden" max="100" value="0" aria-label="Update download progress"></progress>
+        <div class="theme-buttons">
+          <button id="checkUpdates" disabled>Check for updates</button>
+          <button class="accent" id="restartUpdate" disabled>Install &amp; restart</button>
+        </div>
+        <p class="theme-hint">Installed releases check every 30 minutes. Updates download in the background and install after you close Studio. Save your draft before restarting.</p>
+      </section>
+    </div>
+  </dialog>
+  <script src="renderer.js"></script>
+  <script src="theme.js"></script>
+  <script src="update-ui.js"></script>
+</body>
+</html>
