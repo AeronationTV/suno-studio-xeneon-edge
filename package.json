@@ -1,14 +1,14 @@
 {
   "name": "suno-studio-xeneon-edge",
-  "version": "1.6.0",
-  "description": "Touch-first Suno workstation for the Corsair XENEON EDGE",
+  "version": "1.7.0",
+  "description": "AeroNation Studio \u2014 touch-first music workstation for the Corsair XENEON EDGE",
   "main": "src/main.js",
   "author": "Local User",
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
     "dist": "node scripts/build-windows.js",
-    "test": "node tests/renderer.test.js && node tests/theme.test.js && node tests/updater.test.js"
+    "test": "node tests/renderer.test.js && node tests/theme.test.js && node tests/updater.test.js && node tests/branding.test.js"
   },
   "devDependencies": {
     "electron": "39.2.0",
@@ -16,7 +16,7 @@
   },
   "build": {
     "appId": "com.local.sunostudio.xeneonedge",
-    "productName": "Suno Studio - XENEON EDGE",
+    "productName": "AeroNation Studio",
     "directories": {
       "output": "release"
     },
@@ -32,7 +32,9 @@
             "x64"
           ]
         }
-      ]
+      ],
+      "executableName": "Suno Studio - XENEON EDGE",
+      "icon": "src/assets/aeronation.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -40,9 +42,12 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "perMachine": false,
-      "allowElevation": false
+      "allowElevation": false,
+      "shortcutName": "AeroNation Studio",
+      "installerIcon": "src/assets/aeronation.ico",
+      "uninstallerIcon": "src/assets/aeronation.ico"
     },
-    "artifactName": "SunoStudio-XENEON-EDGE-Setup-${version}.${ext}"
+    "artifactName": "AeroNationStudio-Setup-${version}.${ext}"
   },
   "dependencies": {
     "electron-updater": "6.6.2"

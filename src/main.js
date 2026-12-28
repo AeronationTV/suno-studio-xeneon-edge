@@ -4,6 +4,10 @@ const { pathToFileURL } = require("node:url");
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const { createUpdateController } = require("./updater");
+const { APP_NAME, applyIdentity } = require("./identity");
+
+// Keep the v1.6 profile and webview sessions while applying the renamed UI.
+applyIdentity(app, fs, process.platform);
 
 const localFile = path.join(__dirname, "index.html");
 const localURL = pathToFileURL(localFile).href;
@@ -43,7 +47,7 @@ function createWindow() {
   const win = new BrowserWindow({
     ...(bounds ? { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height } : { width: 1900, height: 720 }),
     minWidth: 800, minHeight: 480, backgroundColor: "#000000",
-    title: "Suno Studio — XENEON EDGE", autoHideMenuBar: true,
+    title: APP_NAME, icon: path.join(__dirname, "assets", "aeronation.png"), autoHideMenuBar: true,
     show: false,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),

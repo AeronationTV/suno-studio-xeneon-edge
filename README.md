@@ -1,6 +1,6 @@
-# Suno Studio — XENEON EDGE Edition (v1.6 GitHub Updates)
+# AeroNation Studio — XENEON EDGE Edition (v1.7)
 
-A Windows 11 Electron desktop shell designed for the Corsair XENEON EDGE touchscreen.
+A Windows 11 Electron desktop shell designed for the Corsair XENEON EDGE touchscreen. Formerly Suno Studio; the new cyan-magenta music-note icon appears in the app, installer, and Windows shortcuts. The existing app ID, repository, executable filename, and local profile are retained internally so updates and saved settings remain compatible.
 
 ## Publish the repository and enable app updates
 
@@ -14,7 +14,7 @@ If this repository was already published for you, skip setup and download the in
 
 ### Publish a new version
 
-After editing the source on the main branch, double-click **PUBLISH_RELEASE.bat**, enter a higher stable version (for example 1.6.1), and confirm. It updates package.json and package-lock.json, runs the tests, commits the app files, pushes main, then pushes the matching v1.6.1 tag. GitHub Actions compiles and publishes the update. The same workflow can be run manually from Actions for the current stable package version. A maintainer can also update .github/release-request.json to the exact new package version on main to queue a release without a local tag push. Use one method per release and do not reuse existing release tags.
+After editing the source on the main branch, double-click **PUBLISH_RELEASE.bat**, enter a higher stable version (for example 1.7.1), and confirm. It updates package.json and package-lock.json, runs the tests, commits the app files, pushes main, then pushes the matching v1.7.1 tag. GitHub Actions compiles and publishes the update. The same workflow can be run manually from Actions for the current stable package version. A maintainer can also update .github/release-request.json to the exact new package version on main to queue a release without a local tag push. Use one method per release and do not reuse existing release tags.
 
 The installed app polls its own public repository: installed updates do not need Git or Node.js. Only the person maintaining the source needs those tools. Publishing an ordinary source commit is not an app release; the version number must increase, and the release workflow must succeed. Avoid manually publishing partial releases or replacing installer assets.
 
@@ -50,9 +50,9 @@ The local build script automatically embeds the public update feed if GITHUB_REP
 
 ## Upgrade from v1.5 or earlier source editions (without reinstalling Electron)
 
-1. Close Suno Studio.
+1. Close AeroNation Studio.
 2. Extract this ZIP to a temporary location.
-3. Copy the contents of its SunoStudio_XENEON_EDGE folder into your existing Suno Studio project folder, choosing Replace when prompted. Keep the original node_modules folder. This keeps the source location unchanged and preserves the existing saved sessions and drafts.
+3. Copy the contents of its SunoStudio_XENEON_EDGE folder into your existing Studio project folder, choosing Replace when prompted. Keep the original node_modules folder. This keeps the source location unchanged and preserves the existing saved sessions and drafts.
 4. Double-click START_STUDIO.bat.
 
 The launcher uses the existing Electron runtime when the executable and its path.txt are present. If Electron is incomplete, it removes only its project-local package and attempts a fresh download. It does not remove account sessions or saved drafts. You still need Internet access if the runtime must be repaired.
@@ -64,7 +64,7 @@ The launcher uses the existing Electron runtime when the executable and its path
 3. Open that folder in File Explorer.
 4. Double-click `INSTALL_AND_BUILD.bat`.
 5. When it finishes, find the installer in `release\`.
-6. Run the installer and launch **Suno Studio - XENEON EDGE** from the Start Menu.
+6. Run the installer and launch **AeroNation Studio** from the Start Menu.
 
 The build downloads Electron and its packaging dependencies, so an internet connection is required. Windows may show its normal app-installation confirmation. This project does not request administrator privileges.
 
@@ -80,7 +80,7 @@ npm start
 ## Put it on the XENEON EDGE
 
 1. In Windows Settings → System → Display, set the XENEON EDGE to **Extend these displays**.
-2. Open Suno Studio.
+2. Open AeroNation Studio.
 3. If the app does not detect the EDGE automatically, drag the window to it and press F11 for fullscreen.
 4. The app is designed for the EDGE's wide landscape layout. If a website or sign-in provider blocks its embedded browser, open the service via **Browser ↗** and use it in your regular browser. Browser login does not carry over to the embedded session.
 

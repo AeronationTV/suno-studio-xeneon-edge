@@ -52,7 +52,7 @@ jobs:
         shell: pwsh
         run: |
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          $exe = "release/SunoStudio-XENEON-EDGE-Setup-$version.exe"
+          $exe = "release/AeroNationStudio-Setup-$version.exe"
           foreach ($file in @($exe, "$exe.blockmap", 'release/latest.yml')) {
             if (!(Test-Path $file)) { throw "Missing release asset: $file" }
           }
@@ -61,8 +61,8 @@ jobs:
         with:
           name: studio-windows-release
           path: |
-            release/SunoStudio-XENEON-EDGE-Setup-*.exe
-            release/SunoStudio-XENEON-EDGE-Setup-*.exe.blockmap
+            release/AeroNationStudio-Setup-*.exe
+            release/AeroNationStudio-Setup-*.exe.blockmap
             release/latest.yml
           if-no-files-found: error
     outputs:
@@ -91,5 +91,5 @@ jobs:
             exit 1
           fi
           # Publish only after all three update assets have been attached.
-          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$COMMIT_SHA" --title "Suno Studio $TAG" --generate-notes --draft
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$COMMIT_SHA" --title "AeroNation Studio $TAG" --generate-notes --draft
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest

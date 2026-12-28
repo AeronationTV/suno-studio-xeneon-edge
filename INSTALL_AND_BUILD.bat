@@ -1,8 +1,8 @@
 @echo off
-title Build Suno Studio - XENEON EDGE
+title Build AeroNation Studio
 cd /d "%~dp0"
 echo ============================================
-echo   SUNO STUDIO - XENEON EDGE EDITION
+echo   AERONATION STUDIO - XENEON EDGE EDITION
 echo ============================================
 echo.
 where node >nul 2>nul

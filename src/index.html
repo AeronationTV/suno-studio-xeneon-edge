@@ -4,14 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https:; connect-src 'self'; media-src 'self' file:;">
-  <title>Suno Studio — XENEON EDGE</title>
+  <title>AeroNation Studio</title>
+  <link rel="icon" href="assets/aeronation.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <video id="studioBackground" muted loop playsinline preload="auto" aria-hidden="true"></video>
   <div class="background-shade" aria-hidden="true"></div>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><strong>Suno <span class="brand-accent">Studio</span></strong></div>
+    <div class="brand"><img class="brand-mark" src="assets/aeronation.png" alt=""><strong>AeroNation <span class="brand-accent">Studio</span></strong></div>
     <nav class="layout-nav" aria-label="Workspace view">
       <button class="nav-button" id="layoutAll" aria-pressed="true">All panels</button>
       <button class="nav-button" id="layoutCompose" aria-pressed="false">Compose</button>
@@ -173,7 +174,7 @@
         <p class="theme-hint" id="videoStatus" role="status">Select a local MP4 or WebM video. Playback is muted and loops automatically.</p>
       </section>
       <section class="theme-card update-card" aria-labelledby="updateHeading">
-        <h3 id="updateHeading">App updates <span id="appVersion">v1.6.0</span></h3>
+        <h3 id="updateHeading">App updates <span id="appVersion">v1.7.0</span></h3>
         <p id="updateStatus" role="status">Checking update availability…</p>
         <progress id="updateProgress" class="hidden" max="100" value="0" aria-label="Update download progress"></progress>
         <div class="theme-buttons">

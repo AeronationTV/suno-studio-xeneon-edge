@@ -25,7 +25,7 @@ try {
     } else { $origin = $null }
     Add-StudioFiles
     & git diff --cached --quiet
-    if ($LASTEXITCODE -eq 1) { Run git @('commit','-m','Set up Suno Studio with automatic GitHub updates') }
+    if ($LASTEXITCODE -eq 1) { Run git @('commit','-m','Set up AeroNation Studio with automatic GitHub updates') }
     elseif ($LASTEXITCODE -ne 0) { throw 'Could not check staged source files.' }
     $existing = & gh repo view $repo --json isEmpty,visibility 2>$null
     if ($LASTEXITCODE -ne 0) {

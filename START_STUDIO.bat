@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Suno Studio - XENEON EDGE
+title AeroNation Studio
 cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (
