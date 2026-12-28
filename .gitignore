@@ -26,3 +26,8 @@ studio-background.json
 *.aac
 *.m4a
 *.secret
+
+# Never publish locally stored ChatGPT account registrations or credentials.
+chatgpt-account/
+chatgpt-auth.json
+chatgpt-host.json

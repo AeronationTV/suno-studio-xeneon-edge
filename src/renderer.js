@@ -2,7 +2,6 @@ const $ = (id) => document.getElementById(id);
 const view = $("sunoView");
 const workspace = document.querySelector(".workspace");
 const SUNO = "https://suno.com/create";
-const CHAT = "https://chatgpt.com/";
 const notice = $("notice");
 
 function notify(message, ok = false) {
@@ -138,30 +137,6 @@ function writingMessage(text, ok = false) {
   $("writingStatus").textContent = text;
   $("writingStatus").classList.toggle("ok", ok);
 }
-async function openChatBrowser(briefCopied = false) {
-  try {
-    if (!await window.studioBridge.openExternal(CHAT)) throw new Error("Browser unavailable");
-    writingMessage(briefCopied
-      ? "Brief copied and browser opened. Paste into ChatGPT and send; then copy the answer."
-      : "ChatGPT opened in your default browser. Use your normal account.", true);
-    return true;
-  } catch (_) {
-    writingMessage(briefCopied
-      ? "Brief copied, but the browser could not open. Open chatgpt.com manually and paste."
-      : "Could not open your default browser. Open chatgpt.com manually.");
-    return false;
-  }
-}
-$("openChat").onclick = () => openChatBrowser();
-
-// Browser preference is local and defaults to opening ChatGPT with each brief.
-try { $("openWithBrief").checked = localStorage.getItem("studioOpenChatWithBrief") !== "false"; }
-catch (_) { $("openWithBrief").checked = true; }
-$("openWithBrief").addEventListener("change", () => {
-  try { localStorage.setItem("studioOpenChatWithBrief", String($("openWithBrief").checked)); } catch (_) {}
-});
-
-// Keep the Suno website mounted when switching views.
 const layoutButtons = {all: "layoutAll", compose: "layoutCompose", suno: "layoutSuno", chat: "layoutChat"};
 let activeLayout = "all";
 function setLayout(layout) {
@@ -263,55 +238,36 @@ function makeBrief(kind) {
   }
   return instruction + briefContext(kind);
 }
-let lastWritingBrief = "";
-async function copyBrief(kind) {
-  const brief = makeBrief(kind);
-  try {
-    if (!await window.studioBridge.copyText(brief)) throw new Error("Clipboard unavailable");
-    lastWritingBrief = brief;
-  } catch (_) { writingMessage("Clipboard unavailable. Try again."); return false; }
-  if ($("openWithBrief").checked) return openChatBrowser(true);
-  writingMessage("Brief copied. Paste into your existing ChatGPT browser tab and send.", true);
+// Import is explicit and protects existing composer text from accidental replacement.
+function importWritingResult(kind, raw, report = notify, fromChatPanel = false) {
+  const field = kind === "lyrics" ? $("lyrics") : $("style");
+  const result = String(raw || "").trim();
+  if (!result) { report("No text to import yet."); return false; }
+  if (field.value.trim() && !window.confirm("Replace the current " + (kind === "lyrics" ? "lyrics" : "style text") + " with the response?")) {
+    report("Import canceled. Your existing text was kept."); return false;
+  }
+  if (kind === "lyrics" || kind === "instrumental") {
+    $("mode").value = "Custom";
+    $("instrumental").checked = kind === "instrumental";
+    $("instrumental").dispatchEvent(new Event("change"));
+    updateModeUI();
+  }
+  field.value = result;
+  const message = kind === "lyrics" ? "Lyrics imported. Review them before creating." : kind === "instrumental" ? "Instrumental description imported. Choose Instrumental in Suno too." : "Style imported. Review it before creating.";
+  if (fromChatPanel && activeLayout === "chat") setLayout("compose");
+  showSection(kind === "lyrics" ? "lyrics" : "style");
+  field.focus();
+  notify(message, true);
+  if (fromChatPanel) report(message, true);
   return true;
 }
-$("lyricsBrief").onclick = () => copyBrief("lyrics");
-$("instrumentalBrief").onclick = () => copyBrief("instrumental");
-$("polishBrief").onclick = () => copyBrief("style");
-
-async function pasteResult(kind, report = notify, fromBrowserPanel = false) {
-  const field = kind === "lyrics" ? $("lyrics") : $("style");
-  try {
-    const result = (await window.studioBridge.readClipboard()).trim();
-    if (!result) { report("Clipboard is empty. Copy a ChatGPT response first."); return false; }
-    if (result === lastWritingBrief.trim()) {
-      report("The clipboard still contains your writing brief. Copy ChatGPT's answer first.");
-      return false;
-    }
-    if (field.value.trim() && !window.confirm("Replace the current " + (kind === "lyrics" ? "lyrics" : "style text") + " with the copied response?")) {
-      report("Import canceled. Your existing text was kept."); return false;
-    }
-    if (kind === "lyrics" || kind === "instrumental") {
-      $("mode").value = "Custom";
-      $("instrumental").checked = kind === "instrumental";
-      $("instrumental").dispatchEvent(new Event("change"));
-      updateModeUI();
-    }
-    field.value = result;
-    const message = kind === "lyrics" ? "Lyrics pasted. Review them before creating." : kind === "instrumental" ? "Instrumental description pasted. Choose Instrumental in Suno too." : "Style pasted. Review it before creating.";
-    if (fromBrowserPanel && activeLayout === "chat") setLayout("compose");
-    showSection(kind === "lyrics" ? "lyrics" : "style");
-    field.focus();
-    notify(message, true);
-    if (fromBrowserPanel) report(message, true);
-    return true;
-  } catch (_) { report("Could not read the clipboard."); return false; }
+async function pasteResult(kind) {
+  try { return importWritingResult(kind, await window.studioBridge.readClipboard()); }
+  catch (_) { notify("Could not read the clipboard."); return false; }
 }
 $("pasteLyrics").onclick = () => pasteResult("lyrics");
 $("pasteStyle").onclick = () => pasteResult("style");
 $("pasteInstrumental").onclick = () => pasteResult("instrumental");
-$("importLyrics").onclick = () => pasteResult("lyrics", writingMessage, true);
-$("importStyle").onclick = () => pasteResult("style", writingMessage, true);
-$("importInstrumental").onclick = () => pasteResult("instrumental", writingMessage, true);
 
 function readDrafts() {
   try { return JSON.parse(localStorage.getItem("sunoStudioDrafts") || "[]"); }

@@ -113,39 +113,61 @@
       <div class="panel-foot"><span class="load-status" id="sunoStatus">Loading…</span><span id="sunoMessage" aria-live="polite">Your Suno account and credits apply.</span></div>
     </section>
 
-    <section class="chat-panel" id="chatPanel" aria-label="ChatGPT browser writing assistant">
+    <section class="chat-panel" id="chatPanel" aria-label="ChatGPT writing assistant">
       <div class="panel-head">
-        <h2>ChatGPT</h2>
-        <button class="accent" id="openChat">Open ChatGPT ↗</button>
+        <h2>ChatGPT writing assistant</h2>
+        <button class="subtle" id="chatAccount" aria-haspopup="dialog">Account</button>
       </div>
-      <div class="browser-writing">
-        <div class="browser-intro">
-          <span class="browser-label">DEFAULT BROWSER</span>
-          <p>ChatGPT opens in your regular Windows browser, using its active account. No separate Studio login or API key.</p>
+      <div id="chatConnect" class="chat-connect">
+        <h3>Use your ChatGPT plan</h3>
+        <p>Connect your own account for eligible AI requests. Approve access in your browser once; write here in Studio.</p>
+        <button class="accent" id="chatConnectButton">Continue with ChatGPT</button>
+      </div>
+      <div class="chat-workbench hidden" id="chatWorkbench">
+        <div class="chat-toolbar">
+          <label class="chat-model"><span class="sr-only">ChatGPT model</span><select id="chatModel" aria-label="ChatGPT model"></select></label>
+          <button class="subtle" id="chatNew">New chat</button>
         </div>
-        <section class="browser-step" aria-labelledby="briefHeading">
-          <h3 id="briefHeading">Create a writing brief</h3>
-          <p>Copies a prompt based on your composer notes. Paste it into ChatGPT and send.</p>
-          <div class="writing-buttons">
-            <button class="brief" id="lyricsBrief">Write lyrics</button>
-            <button class="brief" id="instrumentalBrief">Instrumental prompt</button>
-            <button class="brief" id="polishBrief">Refine style</button>
-          </div>
-          <label class="toggle browser-toggle"><input type="checkbox" id="openWithBrief" checked><span>Open browser after copying</span></label>
-        </section>
-        <section class="browser-step" aria-labelledby="importHeading">
-          <h3 id="importHeading">Bring back the response</h3>
-          <p>Copy ChatGPT's answer in the browser, return here, then tap the matching field.</p>
-          <div class="writing-buttons">
-            <button class="subtle" id="importLyrics">Paste lyrics</button>
-            <button class="subtle" id="importInstrumental">Paste instrumental</button>
-            <button class="subtle" id="importStyle">Paste style</button>
-          </div>
-        </section>
+        <div class="chat-plan"><span id="chatPlanLabel">Using ChatGPT plan</span><button class="subtle" id="chatUsage">Manage usage ↗</button></div>
+        <div class="chat-response" id="chatResponse" role="region" aria-label="Latest ChatGPT response" tabindex="0">Your answer will appear here.</div>
+        <div class="chat-import">
+          <button id="importLyrics" disabled>Use lyrics</button>
+          <button id="importInstrumental" disabled>Use instrumental</button>
+          <button id="importStyle" disabled>Use style</button>
+          <button id="chatCopy" disabled>Copy</button>
+        </div>
+        <div class="writing-buttons">
+          <button class="brief" id="lyricsBrief">Lyrics</button>
+          <button class="brief" id="instrumentalBrief">Instrumental</button>
+          <button class="brief" id="polishBrief">Refine style</button>
+        </div>
+        <div class="chat-input-row">
+          <textarea id="chatPrompt" aria-label="Message to ChatGPT" maxlength="24000" rows="2" placeholder="Ask for lyrics, instrumental ideas or a revision…"></textarea>
+          <button class="accent" id="chatSend" disabled>Send</button>
+          <button id="chatStop" class="hidden">Stop</button>
+        </div>
       </div>
-      <div class="panel-foot browser-foot"><span id="writingStatus" role="status" aria-live="polite">Ready to write. Choose a brief or open ChatGPT.</span></div>
+      <div class="panel-foot browser-foot"><span id="writingStatus" role="status" aria-live="polite">Checking your ChatGPT connection…</span></div>
     </section>
   </main>
+  <dialog id="chatAccountDialog" aria-labelledby="chatAccountTitle">
+    <div class="theme-head"><div><h2 id="chatAccountTitle">ChatGPT account</h2><p id="chatAccountIdentity">Not connected</p></div><button class="accent" id="chatAccountDone">Done</button></div>
+    <div class="chat-account-content">
+      <div id="chatWelcome" class="chat-welcome hidden">
+        <h3>You're using your ChatGPT plan</h3>
+        <p>Eligible requests in Studio use your ChatGPT plan or available credits. Manage this access and usage in ChatGPT settings.</p>
+        <button class="accent" id="chatWelcomeDone">Got it</button>
+      </div>
+      <p>Every user connects their own account. Sign-in and account consent take place in your normal browser. No API key or ChatGPT password is collected by Studio.</p>
+      <label class="field"><span>Saved accounts</span><select id="chatProfiles" aria-label="Saved ChatGPT accounts"></select></label>
+      <div class="theme-buttons"><button id="chatSelectAccount">Use selected account</button><button id="chatReconnect">Reconnect selected</button></div>
+      <button class="accent" id="chatSignIn">Continue with ChatGPT</button>
+      <button id="chatCancelSignIn" class="hidden">Cancel sign-in</button>
+      <div class="theme-buttons"><button id="chatRefreshModels">Refresh models</button><button id="chatDisconnect">Sign out</button></div>
+      <button id="chatAccountUsage">Manage usage ↗</button>
+      <p id="chatAccountStatus" role="status"></p>
+    </div>
+  </dialog>
   <dialog id="themeDialog" aria-labelledby="themeTitle">
     <div class="theme-head">
       <div><h2 id="themeTitle">Customize studio</h2><p>Changes are saved automatically.</p></div>
@@ -176,7 +198,7 @@
         <p class="theme-hint" id="videoStatus" role="status">Select a local MP4 or WebM video. Playback is muted and loops automatically.</p>
       </section>
       <section class="theme-card update-card" aria-labelledby="updateHeading">
-        <h3 id="updateHeading">App updates <span id="appVersion">v1.8.0</span></h3>
+        <h3 id="updateHeading">App updates <span id="appVersion">v1.9.0</span></h3>
         <p id="updateStatus" role="status">Checking update availability…</p>
         <progress id="updateProgress" class="hidden" max="100" value="0" aria-label="Update download progress"></progress>
         <div class="theme-buttons">
@@ -188,6 +210,7 @@
     </div>
   </dialog>
   <script src="renderer.js"></script>
+  <script src="chat-ui.js"></script>
   <script src="theme.js"></script>
   <script src="update-ui.js"></script>
 </body>

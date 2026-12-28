@@ -15,12 +15,12 @@
     $('openTheme').textContent=ready?'↻ Update ready':'◉ Theme & updates';
   }
   if(!bridge?.getUpdateStatus){
-    render({version:'1.8.0',phase:'disabled',message:'Update status is available in the installed Windows app.'});return;
+    render({version:'1.9.0',phase:'disabled',message:'Update status is available in the installed Windows app.'});return;
   }
   // Subscribe first so progress events are not missed when the modal is closed.
   let received=false;
   bridge.onUpdateStatus(state=>{received=true;render(state);});
-  bridge.getUpdateStatus().then(state=>{if(!received)render(state);}).catch(()=>render({version:'1.8.0',phase:'disabled',message:'Update service unavailable.'}));
+  bridge.getUpdateStatus().then(state=>{if(!received)render(state);}).catch(()=>render({version:'1.9.0',phase:'disabled',message:'Update service unavailable.'}));
   $('checkUpdates').onclick=()=>bridge.checkForUpdate().catch(()=>{});
   $('restartUpdate').onclick=()=>{
     if(window.confirm('Save your draft before restarting. Install the downloaded update and restart Studio now?'))bridge.installUpdate().catch(()=>{});

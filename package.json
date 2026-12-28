@@ -1,14 +1,14 @@
 {
   "name": "suno-studio-xeneon-edge",
-  "version": "1.8.0",
-  "description": "AeroNation Studio \u2014 touch-first music workstation for the Corsair XENEON EDGE",
+  "version": "1.9.0",
+  "description": "AeroNation Studio — touch-first music workstation for the Corsair XENEON EDGE",
   "main": "src/main.js",
   "author": "Local User",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "start": "electron .",
     "dist": "node scripts/build-windows.js",
-    "test": "node tests/renderer.test.js && node tests/theme.test.js && node tests/updater.test.js && node tests/branding.test.js"
+    "test": "node tests/renderer.test.js && node tests/theme.test.js && node tests/updater.test.js && node tests/branding.test.js && node tests/chatgpt.test.js"
   },
   "devDependencies": {
     "electron": "39.2.0",
@@ -22,7 +22,9 @@
     },
     "files": [
       "src/**/*",
-      "package.json"
+      "package.json",
+      "LICENSE",
+      "LICENSE-NOTICE.txt"
     ],
     "win": {
       "target": [
@@ -50,6 +52,9 @@
     "artifactName": "AeroNationStudio-Setup-${version}.${ext}"
   },
   "dependencies": {
-    "electron-updater": "6.6.2"
+    "electron-updater": "6.6.2",
+    "jose": "6.2.12",
+    "openai": "7.21.0",
+    "proper-lockfile": "4.1.2"
   }
 }

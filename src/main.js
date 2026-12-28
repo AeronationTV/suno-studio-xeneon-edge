@@ -1,10 +1,11 @@
-const { app, BrowserWindow, shell, session, ipcMain, clipboard, screen, Menu, nativeTheme, dialog } = require("electron");
+const { app, BrowserWindow, shell, session, ipcMain, clipboard, screen, Menu, nativeTheme, dialog, safeStorage } = require("electron");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const { createUpdateController } = require("./updater");
 const { APP_NAME, applyIdentity } = require("./identity");
+const {createStudioChatGPT, USAGE_URL} = require("./chatgpt");
 
 // Keep the existing local profile, drafts, themes and Suno session.
 applyIdentity(app, fs, process.platform);
@@ -14,12 +15,17 @@ const localURL = pathToFileURL(localFile).href;
 const services = {
   "persist:suno-studio": "https://suno.com/create"
 };
-// ChatGPT always uses the OS default browser. Never attach an Electron guest
-// or access another browser's login cookies/profile.
-const externalSites = new Set([...Object.values(services), "https://chatgpt.com/"]);
+// Only official Suno and ChatGPT usage-settings URLs can be opened by local UI.
+const externalSites = new Set([...Object.values(services), USAGE_URL]);
 const trusted = (event) => event.senderFrame?.url === localURL && !!BrowserWindow.fromWebContents(event.sender);
 let mainWindow;
 let updates;
+let chatController;
+let chatInitialization;
+async function getChatController() {
+  if (!chatInitialization) chatInitialization = createStudioChatGPT({app, safeStorage, shell}).then(c => { chatController = c; return c; }).catch(() => null);
+  return chatInitialization;
+}
 
 function secureSession(partition) {
   const isolated = session.fromPartition(partition);
@@ -117,6 +123,28 @@ ipcMain.handle("studio:external", async (event, url) => {
   if (!trusted(event) || !externalSites.has(url)) return false;
   await shell.openExternal(url); return true;
 });
+// No remote website gets this IPC bridge. All credentials remain in the main
+// process and in Windows-protected storage. Renderer only gets display data.
+async function chatCall(event, handler) {
+  if (!trusted(event)) return {ok:false,error:{message:"Untrusted request."}};
+  const controller = await getChatController();
+  if (!controller) return {ok:false,error:{message:"ChatGPT account storage is unavailable. Run the installed Windows app."}};
+  return handler(controller);
+}
+ipcMain.handle("studio:chat-state", event => chatCall(event, c => c.state()));
+ipcMain.handle("studio:chat-signin", (event, id, add) => chatCall(event, async c => {
+  const result = await c.signIn(typeof id === "string" ? id.slice(0,100) : "", add === true);
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.focus();
+  return result;
+}));
+ipcMain.handle("studio:chat-select", (event, id) => chatCall(event, c => c.select(typeof id === "string" ? id.slice(0,100) : "")));
+ipcMain.handle("studio:chat-disconnect", event => chatCall(event, c => c.disconnect()));
+ipcMain.handle("studio:chat-generate", (event, model, prompt) => chatCall(event, c => c.generate(model,prompt)));
+ipcMain.handle("studio:chat-clear", event => chatCall(event, c => c.clear()));
+ipcMain.on("studio:chat-cancel-signin", event => { if (trusted(event)) chatController?.cancelSignIn(); });
+ipcMain.on("studio:chat-cancel", event => { if (trusted(event)) chatController?.cancel(); });
+app.on("before-quit", () => {chatController?.cancelSignIn();chatController?.cancel();});
+
 ipcMain.on("studio:fullscreen", (event) => { if (trusted(event)) toggleFullscreen(); });
 ipcMain.on("studio:keyboard", (event) => {
   if (!trusted(event) || process.platform !== "win32") return;
