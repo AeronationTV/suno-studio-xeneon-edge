@@ -1,0 +1,95 @@
+name: Build and publish Windows release
+
+# A version tag or an explicit release request on main publishes a stable update.
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+    branches:
+      - main
+    paths:
+      - '.github/release-request.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: studio-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate version and tag
+        id: version
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Use a stable x.y.z package version.' }
+          $tag = "v$version"
+          if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF_TYPE -eq 'branch') {
+            $request = Get-Content .github/release-request.json -Raw | ConvertFrom-Json
+            if ($request.version -ne $version) { throw 'Release request must match the package version.' }
+          }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne $tag) {
+            throw "Tag $env:GITHUB_REF_NAME does not match package.json $tag."
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          if (Test-Path package-lock.json) { npm ci } else { npm install }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - run: npm test
+      - name: Build Windows NSIS installer and update manifest
+        run: npm run dist
+      - name: Verify update assets
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $exe = "release/SunoStudio-XENEON-EDGE-Setup-$version.exe"
+          foreach ($file in @($exe, "$exe.blockmap", 'release/latest.yml')) {
+            if (!(Test-Path $file)) { throw "Missing release asset: $file" }
+          }
+          if (!(Select-String -Path release/latest.yml -SimpleMatch "version: $version")) { throw 'Manifest version mismatch.' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-windows-release
+          path: |
+            release/SunoStudio-XENEON-EDGE-Setup-*.exe
+            release/SunoStudio-XENEON-EDGE-Setup-*.exe.blockmap
+            release/latest.yml
+          if-no-files-found: error
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+
+  publish:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-windows-release
+          path: release
+      - name: Publish complete release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          COMMIT_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; bump package.json version before publishing again."
+            exit 1
+          fi
+          # Publish only after all three update assets have been attached.
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$COMMIT_SHA" --title "Suno Studio $TAG" --generate-notes --draft
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
