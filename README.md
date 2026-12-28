@@ -1,4 +1,4 @@
-# AeroNation Studio — XENEON EDGE Edition (v1.7)
+# AeroNation Studio — XENEON EDGE Edition (v1.8)
 
 A Windows 11 Electron desktop shell designed for the Corsair XENEON EDGE touchscreen. Formerly Suno Studio; the new cyan-magenta music-note icon appears in the app, installer, and Windows shortcuts. The existing app ID, repository, executable filename, and local profile are retained internally so updates and saved settings remain compatible.
 
@@ -14,7 +14,7 @@ If this repository was already published for you, skip setup and download the in
 
 ### Publish a new version
 
-After editing the source on the main branch, double-click **PUBLISH_RELEASE.bat**, enter a higher stable version (for example 1.7.1), and confirm. It updates package.json and package-lock.json, runs the tests, commits the app files, pushes main, then pushes the matching v1.7.1 tag. GitHub Actions compiles and publishes the update. The same workflow can be run manually from Actions for the current stable package version. A maintainer can also update .github/release-request.json to the exact new package version on main to queue a release without a local tag push. Use one method per release and do not reuse existing release tags.
+After editing the source on the main branch, double-click **PUBLISH_RELEASE.bat**, enter a higher stable version (for example 1.8.1), and confirm. It updates package.json and package-lock.json, runs the tests, commits the app files, pushes main, then pushes the matching v1.8.1 tag. GitHub Actions compiles and publishes the update. The same workflow can be run manually from Actions for the current stable package version. A maintainer can also update .github/release-request.json to the exact new package version on main to queue a release without a local tag push. Use one method per release and do not reuse existing release tags.
 
 The installed app polls its own public repository: installed updates do not need Git or Node.js. Only the person maintaining the source needs those tools. Publishing an ordinary source commit is not an app release; the version number must increase, and the release workflow must succeed. Avoid manually publishing partial releases or replacing installer assets.
 
@@ -26,21 +26,22 @@ The local build script automatically embeds the public update feed if GITHUB_REP
 
 - Tap **Theme** to personalize the neon color with a touch-operated color wheel, brightness slider, or hex color. The selected accent is saved automatically. Very dark colors are lightened for readable highlights; Reset purple restores the original accent.
 - Choose a local background video with the Windows file picker (MP4 or WebM recommended; M4V, MOV and OGV are also selectable, depending on codec support). It loops muted behind the studio panels. Adjust the dimming, switch between filling the panel and fitting the whole video, pause/hide it, or remove it.
-- Video selection is stored as a local file path, not copied or uploaded. Keep that video in the same location. Unsupported or missing files display a helpful message and fall back to the black studio. Suno and ChatGPT remain opaque native website surfaces.
+- Video selection is stored as a local file path, not copied or uploaded. Keep that video in the same location. Unsupported or missing files display a helpful message and fall back to the black studio. The embedded Suno website retains its own background.
 
-- Introduces a true-black studio workspace with neon-purple highlights, a waveform brand mark, violet gradients for active controls, rounded frames, and high-contrast labels. The app requests a dark system appearance; the embedded Suno and ChatGPT sites retain their own layouts and theme settings.
+- Introduces a true-black studio workspace with neon-purple highlights, a waveform brand mark, violet gradients for active controls, rounded frames, and high-contrast labels. The app requests a dark system appearance; Suno and the external ChatGPT browser retain their own layouts and theme settings.
 
 - Uses a 20px default composer text size, high-contrast labels, and 52px primary touch targets. Tap A− or A+ to adjust composer text from 16 to 28px.
 - The top bar switches between all three panels, Composer, Suno, and ChatGPT. Each individual view expands to fill the app without reloading the websites. At narrow/high-DPI widths it starts in Composer view instead of shrinking the text.
 - The composer has Track, Style, Lyrics and Drafts tabs with large fixed Copy style, Copy lyrics and Save draft controls at the bottom.
-- Suno and ChatGPT start at 120% website zoom and have independent 80–180% zoom controls; tap the percentage to reset to 120%. The text-size and website-zoom choices are saved on the PC.
+- Suno starts at 120% website zoom and has 80–180% zoom controls; tap the percentage to reset to 120%. The text-size and Suno-zoom choices are saved on the PC. ChatGPT uses your regular browser’s zoom controls.
 - Provides a touchscreen-oriented songwriting workspace for titles, style descriptions, moods, vocal direction, lyrics, instrumental mode and exclusions.
 - Includes a Windows touch-keyboard shortcut.
 - Adapts the composer for Suno Simple and Custom modes so prompts are prepared in the right format.
 - Offers quick style starters, clipboard buttons, and a local draft shelf (up to 30 drafts).
-- Loads the official Suno Create page in the center and the official ChatGPT website on the right, in separate persistent embedded browser sessions.
+- Loads the official Suno Create page in the center. The right-hand ChatGPT writing panel opens the official ChatGPT website in your Windows default browser instead of an embedded Electron session. This addresses connectivity failures specific to the old embedded ChatGPT browser. Your default browser chooses the active profile and login; Studio does not access its session.
 - Provides writing shortcuts that copy a tailored lyrics, instrumental music description, or style-refinement brief based on your composer fields.
-- Tap ChatGPT’s message box, tap Paste in the writing-panel header, review and send the brief. You can likewise tap a Suno field and use its Paste button. Copy the response using ChatGPT's copy control (or text selection), return to the composer, choose Lyrics or Style, and tap Paste lyrics, Paste style, or Paste instrumental. Paste instrumental switches to Custom instrumental mode; Paste lyrics switches to Custom vocal mode. Review and copy the text into Suno before submitting.
+- Choose **Write lyrics**, **Instrumental prompt**, or **Refine style** to copy a brief and open ChatGPT. Disable **Open browser after copying** to reuse an already-open tab without opening a new one. Paste and send the brief in ChatGPT, then use its copy control to copy the response. In Studio, tap **Paste lyrics**, **Paste style**, or **Paste instrumental** directly on the right-hand panel (or from Composer). Paste instrumental switches to Custom instrumental mode; Paste lyrics switches to Custom vocal mode. Review and copy the text into Suno before submitting.
+- ChatGPT opens as a separate normal browser window or tab, not inside Studio. To use it on the EDGE, exit Studio fullscreen with F11, move the browser to the EDGE using Windows, and arrange the two windows as desired. Windows chooses where the browser opens; Studio cannot guarantee browser positioning, profile selection, or an existing sign-in. No extra API billing is required for this browser workflow.
 - Tap the ChatGPT or Suno top-bar button to expand that workspace; tap All panels to restore the three columns. Use F11 or Fullscreen to switch window mode.
 - Detects a display with XENEON EDGE in its name or its distinctive 32:9 aspect ratio and starts fullscreen there. If several similar displays are attached, move the window to your preferred one manually.
 - Keeps the Suno login session between launches using Electron's persistent browser partition.
@@ -82,20 +83,20 @@ npm start
 1. In Windows Settings → System → Display, set the XENEON EDGE to **Extend these displays**.
 2. Open AeroNation Studio.
 3. If the app does not detect the EDGE automatically, drag the window to it and press F11 for fullscreen.
-4. The app is designed for the EDGE's wide landscape layout. If a website or sign-in provider blocks its embedded browser, open the service via **Browser ↗** and use it in your regular browser. Browser login does not carry over to the embedded session.
+4. The app is designed for the EDGE's wide landscape layout. If Suno or its sign-in provider blocks its embedded browser, open Suno via **Browser ↗**. Browser login does not carry over to the Suno embedded session. ChatGPT always opens in the default browser.
 
 ## Permissions and privacy
 
 - No Windows administrator permission is requested by the app.
 - The local composer reads or writes the clipboard only when you use its copy, writing-brief, or paste buttons. The site guests have separate sessions and receive no privileged local bridge.
 - The embedded Suno site may request its own site permissions. Camera, microphone, geolocation and notifications are not granted by the app.
-- Your Suno and ChatGPT sessions are stored separately in Electron's persistent local browser profiles. Your ChatGPT sign-in is separate from this chat and may require login. No API key is needed for the website workflow.
+- Your Suno session is stored in Electron’s persistent local browser profile. ChatGPT uses the default browser’s normal sign-in; Studio neither reads nor migrates its credentials. Older Studio ChatGPT session data is left untouched, but is no longer used. No API key is needed for the website workflow.
 - Do not share the app folder with anyone if you want to keep your local session private.
 - Uninstalling the app may not remove the persistent browser profile automatically. Clear the app's user data only if you intentionally want to sign out and remove the stored session.
 
 ## Notes
 
-This ZIP is a source project and GitHub publishing kit. No compiled installer is included; GitHub Actions will create the installer after initial repository setup. Run npm test for offline renderer logic checks. The optional tests/renderer_smoke.py requires a locally installed Playwright-compatible Chromium browser. The embedded websites depend on their own sign-in/browser support, which has not been verified on the physical XENEON EDGE. ChatGPT is the actual website served in a separate embedded webview, not an OpenAI API client. No prompts are automatically sent and no song-generation credit is spent until you submit in Suno.  It does not claim direct one-click generation, automatic library synchronization, or native API access. Those require a documented Suno-supported app integration/API or a supported automation interface.
+This ZIP is a source project and GitHub publishing kit. No compiled installer is included; GitHub Actions will create the installer after initial repository setup. Run npm test for offline renderer logic checks. The optional tests/renderer_smoke.py requires a locally installed Playwright-compatible Chromium browser. The embedded Suno website depends on its own sign-in/browser support. ChatGPT launches through the Windows default browser, not an Electron webview or OpenAI API client. The native Windows browser handoff has not been verified on the physical XENEON EDGE. No prompts are automatically sent and no song-generation credit is spent until you submit in Suno.  It does not claim direct one-click generation, automatic library synchronization, or native API access. Those require a documented Suno-supported app integration/API or a supported automation interface.
 
 
 ## Suno MCP note

@@ -209,3 +209,19 @@ body { isolation: isolate; }
 #updateProgress { width: 100%; height: 12px; accent-color: var(--accent); }
 #openTheme[data-update-ready="true"] { background: var(--accent-fill); color: var(--accent-text); box-shadow: var(--accent-glow); }
 @media (max-width: 1100px) { .topbar { flex-wrap: wrap; justify-content: center; } }
+
+
+/* ChatGPT browser handoff: readable, scrollable, and touch-first. */
+.browser-writing { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; display: flex; flex-direction: column; gap: 12px; padding: 3px 5px 10px 1px; scrollbar-color: var(--accent) var(--field); }
+.browser-intro, .browser-step { border: 1px solid var(--line); border-radius: 14px; padding: 15px; background: color-mix(in srgb, var(--accent) 4%, #08070a); }
+.browser-intro { border-color: var(--outline); background: linear-gradient(130deg, color-mix(in srgb, var(--accent) 12%, #08070a), #08070a); }
+.browser-label { display: block; font-size: 14px; font-weight: 750; letter-spacing: .09em; color: var(--accent-bright); }
+.browser-writing p { font-size: max(16px, calc(var(--compose-text) - 2px)); color: var(--muted); line-height: 1.4; margin: 7px 0 12px; }
+.browser-intro p { margin-bottom: 0; color: var(--text); }
+.browser-step h3 { font-size: max(20px, var(--compose-text)); margin: 0; }
+.browser-writing .writing-buttons { margin-bottom: 0; }
+.browser-writing .writing-buttons button { min-height: 62px; font-size: max(17px, calc(var(--compose-text) - 1px)); overflow-wrap: anywhere; }
+.browser-toggle { margin-top: 12px; font-size: max(16px, calc(var(--compose-text) - 2px)); }
+.browser-foot { border-top: 1px solid var(--line); font-size: max(16px, calc(var(--compose-text) - 2px)); min-height: 45px; align-items: flex-start; }
+.workspace[data-layout="chat"] .browser-writing { width: min(100%, 980px); align-self: center; }
+@media (max-height: 540px) { .browser-writing { gap: 8px; } .browser-intro, .browser-step { padding: 10px; } }

@@ -29,14 +29,14 @@ class Element {
   const elements = Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
   const element = id => { assert.ok(elements[id], 'HTML element '+id+' exists'); return elements[id]; };
   const workspace=new Element(), store=new Map();
-  let clipboard='', confirm=true, opened='';
+  let clipboard='', confirm=true, opened='', openCount=0, browserOK=true, copyOK=true;
   const css = new Map();
-  for (const id of ['webFallback','chatFallback','excludeWrap']) element(id).classList.add('hidden');
+  for (const id of ['webFallback','excludeWrap']) element(id).classList.add('hidden');
   element('mode').value='Custom';
   const context=vm.createContext({
     document:{getElementById:element, querySelector:()=>workspace, createElement:()=>new Element(), documentElement:{style:{setProperty:(k,v)=>css.set(k,v)}}},
-    window:{innerWidth:2560,studioBridge:{copyText: async v=>{clipboard=v;return true},readClipboard:async()=>clipboard,
-      openExternal:async v=>{opened=v;return true},openTouchKeyboard(){},toggleFullscreen(){}},confirm:()=>confirm},
+    window:{innerWidth:2560,studioBridge:{copyText: async v=>{if(!copyOK)return false;clipboard=v;return true},readClipboard:async()=>clipboard,
+      openExternal:async v=>{opened=v;openCount++;return browserOK},openTouchKeyboard(){},toggleFullscreen(){}},confirm:()=>confirm},
     localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},
     Event:class{constructor(type){this.type=type}}
   });
@@ -48,16 +48,23 @@ class Element {
   assert.match(clipboard,/fully original song lyrics/);
   assert.match(clipboard,/Midnight Signal/);
   assert.match(clipboard,/Cinematic synthwave/);
+  assert.equal(opened,'https://chatgpt.com/');
+  assert.match(element('writingStatus').textContent,/browser opened/);
+  const brief=clipboard;
+  await element('importLyrics').click();
+  assert.equal(element('lyrics').value,'');
+  assert.match(element('writingStatus').textContent,/still contains your writing brief/);
+  assert.equal(clipboard,brief);
   await element('instrumentalBrief').click();
   assert.match(clipboard,/instrumental-only/);
   assert.match(clipboard,/1000 characters/);
   clipboard='Pulsing analog synths and spacious drums.';
-  await element('pasteInstrumental').click();
+  await element('importInstrumental').click();
   assert.equal(element('style').value,clipboard);
   assert.equal(element('instrumental').checked,true);
   assert.equal(element('mode').value,'Custom');
   clipboard='[Verse 1]\nI follow the midnight signal.';
-  await element('pasteLyrics').click();
+  await element('importLyrics').click();
   assert.equal(element('lyrics').value,clipboard);
   assert.equal(element('instrumental').checked,false);
   clipboard='An accidental overwrite';
@@ -82,21 +89,42 @@ class Element {
   assert.equal(css.get("--compose-text"),"28px");assert.ok(element("textLarger").disabled);
   await element("textReset").click();assert.equal(css.get("--compose-text"),"20px");
   assert.equal(element("sunoView").zoomFactor,1.2);
-  assert.equal(element("chatView").zoomFactor,1.2);
-  await element("chatZoomIn").click();assert.equal(element("chatView").zoomFactor,1.3);
-  assert.equal(element("sunoView").zoomFactor,1.2);
-  assert.equal(store.get("chatStudioZoom"),"130");
-  for(let i=0;i<10;i++) await element("chatZoomIn").click();
-  assert.equal(element("chatView").zoomFactor,1.8);assert.ok(element("chatZoomIn").disabled);
-  await element("chatZoomReset").click();assert.equal(element("chatView").zoomFactor,1.2);
   await element("sunoZoomOut").click();assert.equal(element("sunoView").zoomFactor,1.1);
   element("sunoView").dispatchEvent({type:"dom-ready"});assert.equal(element("sunoView").zoomFactor,1.1);
-  await element("copyChatSelection").click();assert.ok(element("chatView").didCopy);
-  element('chatView').dispatchEvent({type:'did-fail-load',errorCode:-105,isMainFrame:true});
-  assert.ok(!element('chatFallback').classList.contains('hidden'));
-  await element('retryChat').click();assert.ok(element('chatFallback').classList.contains('hidden'));
+  assert.ok(!html.includes('persist:chatgpt-studio'));
+  assert.ok(!html.includes('id="chatView"'));
+  const main = fs.readFileSync(path.join(__dirname,'../src/main.js'),'utf8');
+  assert.ok(!main.includes('persist:chatgpt-studio'));
+  assert.match(main,/externalSites\.has\(url\)/);
+  assert.match(main,/shell\.openExternal\(url\)/);
   await element('openChat').click();assert.equal(opened,'https://chatgpt.com/');
-  await element('pasteChat').click();assert.ok(element('chatView').didPaste);
+  assert.match(element('writingStatus').textContent,/default browser/);
+  element('openWithBrief').checked=false;
+  element('openWithBrief').dispatchEvent({type:'change'});
+  assert.equal(store.get('studioOpenChatWithBrief'),'false');
+  let count=openCount;
+  await element('lyricsBrief').click();
+  assert.equal(openCount,count);
+  assert.match(element('writingStatus').textContent,/existing ChatGPT browser tab/);
+  element('openWithBrief').checked=true;
+  browserOK=false;
+  await element('instrumentalBrief').click();
+  assert.match(element('writingStatus').textContent,/Brief copied, but the browser could not open/);
+  assert.match(clipboard,/instrumental-only/);
+  browserOK=true; copyOK=false; count=openCount;
+  await element('lyricsBrief').click();
+  assert.equal(openCount,count);
+  assert.match(element('writingStatus').textContent,/Clipboard unavailable/);
+  copyOK=true;
+  await element('layoutChat').click();
+  clipboard='A new style from ChatGPT';
+  await element('importStyle').click();
+  assert.equal(element('style').value,clipboard);
+  assert.equal(workspace.attributes['data-layout'],'compose');
+  assert.match(element('notice').textContent,/Style pasted/);
+  clipboard='';
+  await element('importLyrics').click();
+  assert.match(element('writingStatus').textContent,/Clipboard is empty/);
   await element('pasteSuno').click();assert.ok(element('sunoView').didPaste);
-  console.log('PASS: lyrics, instrumental and refinement briefs; clipboard import and overwrite protection; mode switch; saved drafts; workspace focus, section tabs, text size, independent website zoom with limits, copying selection, reload and browser fallback.');
+  console.log('PASS: lyrics, instrumental and refinement briefs; clipboard import and overwrite protection; mode switch; saved drafts; workspace focus, section tabs, text size, Suno zoom; default browser handoff, clipboard-only preference, failure handling and response import.');
 })().catch(e=>{console.error(e);process.exitCode=1});

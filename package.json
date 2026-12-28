@@ -1,6 +1,6 @@
 {
   "name": "suno-studio-xeneon-edge",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "AeroNation Studio \u2014 touch-first music workstation for the Corsair XENEON EDGE",
   "main": "src/main.js",
   "author": "Local User",

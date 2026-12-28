@@ -6,24 +6,24 @@ const fs = require("node:fs");
 const { createUpdateController } = require("./updater");
 const { APP_NAME, applyIdentity } = require("./identity");
 
-// Keep the v1.6 profile and webview sessions while applying the renamed UI.
+// Keep the existing local profile, drafts, themes and Suno session.
 applyIdentity(app, fs, process.platform);
 
 const localFile = path.join(__dirname, "index.html");
 const localURL = pathToFileURL(localFile).href;
 const services = {
-  "persist:suno-studio": "https://suno.com/create",
-  "persist:chatgpt-studio": "https://chatgpt.com/"
+  "persist:suno-studio": "https://suno.com/create"
 };
+// ChatGPT always uses the OS default browser. Never attach an Electron guest
+// or access another browser's login cookies/profile.
+const externalSites = new Set([...Object.values(services), "https://chatgpt.com/"]);
 const trusted = (event) => event.senderFrame?.url === localURL && !!BrowserWindow.fromWebContents(event.sender);
 let mainWindow;
 let updates;
 
 function secureSession(partition) {
   const isolated = session.fromPartition(partition);
-  const origins = partition === "persist:suno-studio"
-    ? new Set(["https://suno.com", "https://www.suno.com"])
-    : new Set(["https://chatgpt.com", "https://www.chatgpt.com"]);
+  const origins = new Set(["https://suno.com", "https://www.suno.com"]);
   const permitted = (origin, permission) => origins.has(origin) &&
     ["clipboard-read", "clipboard-sanitized-write"].includes(permission);
   isolated.setPermissionRequestHandler((_wc, permission, callback, details) => {
@@ -114,7 +114,7 @@ ipcMain.handle("studio:paste", (event) => {
   return clipboard.readText().slice(0,100000);
 });
 ipcMain.handle("studio:external", async (event, url) => {
-  if (!trusted(event) || !Object.values(services).includes(url)) return false;
+  if (!trusted(event) || !externalSites.has(url)) return false;
   await shell.openExternal(url); return true;
 });
 ipcMain.on("studio:fullscreen", (event) => { if (trusted(event)) toggleFullscreen(); });

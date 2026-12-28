@@ -42,8 +42,11 @@ with sync_playwright() as pw:
     assert page.locator("#draftList .draft-item").count()==1
     page.locator("#textLarger").click()
     assert page.locator("#textReset").inner_text()=="22 px"
-    page.locator("#chatZoomIn").click()
-    assert page.locator("#chatZoomReset").inner_text()=="130%"
+    assert page.locator("#chatView").count()==0
+    assert page.locator("#openChat").is_visible()
+    page.locator("#openWithBrief").uncheck()
+    page.locator("#lyricsBrief").click()
+    assert "existing ChatGPT browser tab" in page.locator("#writingStatus").inner_text()
     assert page.locator("#sunoZoomReset").inner_text()=="120%"
     page.locator("#layoutChat").click()
     assert not page.locator(".suno-panel").is_visible()
@@ -70,5 +73,5 @@ with sync_playwright() as pw:
     page.locator("#closeTheme").click()
     assert not page.locator("#themeDialog").is_visible()
     assert not errors,errors
-    print("PASS: touch renderer interactions, focused panel widths across 5 viewports, zoom UI, and theme editor.")
+    print("PASS: touch renderer interactions, focused panel widths across 5 viewports, browser handoff, zoom UI, and theme editor.")
     browser.close()

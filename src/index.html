@@ -113,35 +113,37 @@
       <div class="panel-foot"><span class="load-status" id="sunoStatus">Loading…</span><span id="sunoMessage" aria-live="polite">Your Suno account and credits apply.</span></div>
     </section>
 
-    <section class="chat-panel" id="chatPanel" aria-label="ChatGPT writing assistant">
+    <section class="chat-panel" id="chatPanel" aria-label="ChatGPT browser writing assistant">
       <div class="panel-head">
         <h2>ChatGPT</h2>
-        <div class="zoom-group" aria-label="ChatGPT website zoom">
-          <button class="zoom-btn" id="chatZoomOut" aria-label="Zoom out ChatGPT">−</button>
-          <button class="zoom-value" id="chatZoomReset" title="Reset ChatGPT zoom">120%</button>
-          <button class="zoom-btn" id="chatZoomIn" aria-label="Zoom in ChatGPT">+</button>
-        </div>
-        <div class="panel-controls">
-          <button class="subtle" id="pasteChat" title="Paste into the selected ChatGPT message box">Paste</button>
-          <button class="subtle" id="copyChatSelection" title="Copy selected text in ChatGPT">Copy selection</button>
-          <button class="icon-btn" id="refreshChat" title="Reload ChatGPT" aria-label="Reload ChatGPT">↻</button>
-          <button class="subtle" id="openChat">Browser ↗</button>
-        </div>
+        <button class="accent" id="openChat">Open ChatGPT ↗</button>
       </div>
-      <div class="writing-buttons">
-        <button class="brief" id="lyricsBrief">Write lyrics</button>
-        <button class="brief" id="instrumentalBrief">Instrumental prompt</button>
-        <button class="brief" id="polishBrief">Refine style</button>
-      </div>
-      <div class="web-frame chat-frame">
-        <webview id="chatView" src="https://chatgpt.com/" partition="persist:chatgpt-studio" allowpopups></webview>
-        <div id="chatFallback" class="web-fallback hidden">
-          <h3>ChatGPT couldn't load here</h3>
-          <p>Reload or open your regular browser if embedded sign-in is blocked.</p>
-          <div class="fallback-actions"><button class="subtle" id="retryChat">Try again</button><button class="accent" id="fallbackChat">Open ChatGPT ↗</button></div>
+      <div class="browser-writing">
+        <div class="browser-intro">
+          <span class="browser-label">DEFAULT BROWSER</span>
+          <p>ChatGPT opens in your regular Windows browser, using its active account. No separate Studio login or API key.</p>
         </div>
+        <section class="browser-step" aria-labelledby="briefHeading">
+          <h3 id="briefHeading">Create a writing brief</h3>
+          <p>Copies a prompt based on your composer notes. Paste it into ChatGPT and send.</p>
+          <div class="writing-buttons">
+            <button class="brief" id="lyricsBrief">Write lyrics</button>
+            <button class="brief" id="instrumentalBrief">Instrumental prompt</button>
+            <button class="brief" id="polishBrief">Refine style</button>
+          </div>
+          <label class="toggle browser-toggle"><input type="checkbox" id="openWithBrief" checked><span>Open browser after copying</span></label>
+        </section>
+        <section class="browser-step" aria-labelledby="importHeading">
+          <h3 id="importHeading">Bring back the response</h3>
+          <p>Copy ChatGPT's answer in the browser, return here, then tap the matching field.</p>
+          <div class="writing-buttons">
+            <button class="subtle" id="importLyrics">Paste lyrics</button>
+            <button class="subtle" id="importInstrumental">Paste instrumental</button>
+            <button class="subtle" id="importStyle">Paste style</button>
+          </div>
+        </section>
       </div>
-      <div class="panel-foot"><span class="load-status" id="chatStatus">Loading…</span><span id="writingStatus" aria-live="polite">Choose a writing brief, then paste it into ChatGPT.</span></div>
+      <div class="panel-foot browser-foot"><span id="writingStatus" role="status" aria-live="polite">Ready to write. Choose a brief or open ChatGPT.</span></div>
     </section>
   </main>
   <dialog id="themeDialog" aria-labelledby="themeTitle">
@@ -174,7 +176,7 @@
         <p class="theme-hint" id="videoStatus" role="status">Select a local MP4 or WebM video. Playback is muted and loops automatically.</p>
       </section>
       <section class="theme-card update-card" aria-labelledby="updateHeading">
-        <h3 id="updateHeading">App updates <span id="appVersion">v1.7.0</span></h3>
+        <h3 id="updateHeading">App updates <span id="appVersion">v1.8.0</span></h3>
         <p id="updateStatus" role="status">Checking update availability…</p>
         <progress id="updateProgress" class="hidden" max="100" value="0" aria-label="Update download progress"></progress>
         <div class="theme-buttons">
